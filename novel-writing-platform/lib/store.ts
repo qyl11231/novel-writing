@@ -167,9 +167,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
     set((state) => ({
       novels: [novel, ...state.novels.filter((item) => item.id !== novel.id)],
-      currentNovel: novel,
-      currentChapter: chapters[0] || null,
-      chapters,
     }))
 
     return novel

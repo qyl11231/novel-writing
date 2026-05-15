@@ -8,10 +8,9 @@ import LeftSidebar from './left-sidebar'
 import ReferenceLibrary from './reference-library'
 import AIAnalysisPanel from './ai-analysis-panel'
 import NovelMetaSpace from './novel-meta-space'
+import ProjectCollection from './project-collection'
 import { Button } from '@/components/ui/button'
-import { BookOpen, PanelRight, Plus } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { PanelRight } from 'lucide-react'
 
 // 动态加载编辑器
 const NovelEditor = dynamic(() => import('./novel-editor'), {
@@ -63,13 +62,6 @@ export default function SplitWorkspace() {
     init()
   }, [loadNovels, loadSettings])
 
-  // 自动加载最近的小说
-  useEffect(() => {
-    if (isInitialized && novels.length > 0 && !currentNovel) {
-      loadNovel(novels[0].id)
-    }
-  }, [isInitialized, novels, currentNovel, loadNovel])
-
   // 键盘快捷键
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -118,10 +110,14 @@ export default function SplitWorkspace() {
     try {
       await createNovel(title)
       setNovelName('')
-      setLeftSidebarOpen(true)
     } finally {
       setIsCreatingNovel(false)
     }
+  }
+
+  const handleOpenNovel = async (novelId: string) => {
+    await loadNovel(novelId)
+    setLeftSidebarOpen(true)
   }
 
   const handleCreateFirstChapter = async () => {
@@ -141,44 +137,17 @@ export default function SplitWorkspace() {
     )
   }
 
-  // 空状态
-  if (novels.length === 0) {
+  // 作品集：首页先选择项目，再进入单个小说的元空间。
+  if (!currentNovel) {
     return (
-      <div className="h-screen bg-background flex items-center justify-center">
-        <div className="text-center max-w-md px-4">
-          <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
-            <BookOpen className="h-8 w-8 text-primary" />
-          </div>
-          <h1 className="text-2xl font-bold text-foreground mb-3">
-            开始你的创作之旅
-          </h1>
-          <p className="text-muted-foreground mb-6">
-            创建你的第一部作品，开始书写属于你的故事
-          </p>
-          <form
-            className="mx-auto flex max-w-sm flex-col gap-3 text-left"
-            onSubmit={(event) => {
-              event.preventDefault()
-              handleCreateNovel()
-            }}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="first-novel-name">小说名称</Label>
-              <Input
-                id="first-novel-name"
-                value={novelName}
-                onChange={(event) => setNovelName(event.target.value)}
-                placeholder="例如：雾港来信"
-                autoFocus
-              />
-            </div>
-            <Button size="lg" type="submit" disabled={!novelName.trim() || isCreatingNovel}>
-              <Plus className="h-5 w-5 mr-2" />
-              {isCreatingNovel ? '创建中...' : '创建并进入元空间'}
-            </Button>
-          </form>
-        </div>
-      </div>
+      <ProjectCollection
+        novels={novels}
+        novelName={novelName}
+        isCreatingNovel={isCreatingNovel}
+        onNovelNameChange={setNovelName}
+        onCreateNovel={handleCreateNovel}
+        onOpenNovel={handleOpenNovel}
+      />
     )
   }
 

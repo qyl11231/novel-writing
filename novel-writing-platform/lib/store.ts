@@ -168,7 +168,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((state) => ({
       novels: [novel, ...state.novels.filter((item) => item.id !== novel.id)],
       currentNovel: novel,
-      currentChapter: chapters[0] || null,
+      currentChapter: null, // 创建新作品时不自动选中章节，让用户进入元空间
       chapters,
     }))
 
